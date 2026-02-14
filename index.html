@@ -30,7 +30,7 @@
 
             const handlePredict = async () => {
                 try {
-                    const response = await axios.post('http://127.0.0.1:8000/predict', val);
+                    const response = await axios.post('https://gold-prediction-api-0nwj.onrender.com', val);
                     setRes(response.data);
                 } catch (e) { alert("Error: Start api.py first!"); }
             };
