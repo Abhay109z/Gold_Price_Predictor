@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Indian Gold Predictor</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #FFD700;
+            --primary-hover: #F4C430;
+            --bg-gradient: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-main: #1a1a1a;
+            --text-secondary: #666;
+            --success-bg: #e8f5e9;
+            --success-text: #2e7d32;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 480px;
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        h2 {
+            text-align: center;
+            color: #1a237e;
+            margin-bottom: 8px;
+            font-weight: 700;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            letter-spacing: 0.5px;
+        }
+
+        .input-group {
+            display: grid;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .input-box label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .input-box input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .input-box input:focus {
+            border-color: #1a237e;
+            box-shadow: 0 0 0 4px rgba(26, 35, 126, 0.1);
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            background: var(--primary);
+            color: var(--text-main);
+            border: none;
+            font-weight: 700;
+            font-size: 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(255, 215, 0, 0.3);
+        }
+
+        button:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255, 215, 0, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #e0e0e0;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .result {
+            margin-top: 24px;
+            padding: 24px;
+            background: var(--success-bg);
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid var(--success-text);
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .inr-val {
+            font-size: 36px;
+            color: var(--success-text);
+            font-weight: 800;
+            margin-bottom: 8px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .usd-val {
+            font-size: 14px;
+            color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.5);
+            padding: 4px 12px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        @media (max-width: 480px) {
+            .card {
+                padding: 24px;
+            }
+
+            h2 {
+                font-size: 24px;
+            }
+
+            .inr-val {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        function App() {
+            const [val, setVal] = React.useState({ spx: '', uso: '', slv: '', eur_usd: '' });
+            const [res, setRes] = React.useState(null);
+            const [loading, setLoading] = React.useState(false);
+            const [error, setError] = React.useState('');
+
+            const handlePredict = async () => {
+                if (!val.spx || !val.uso || !val.slv || !val.eur_usd) {
+                    setError('Please fill in all fields');
+                    return;
+                }
+
+                setLoading(true);
+                setError('');
+                setRes(null);
+
+                try {
+                    let apiUrl = '/predict';
+                    if (window.location.protocol === 'file:') {
+                        apiUrl = 'http://127.0.0.1:8000/predict';
+                    }
+
+                    const response = await axios.post(apiUrl, val);
+                    setRes(response.data);
+                } catch (e) {
+                    console.error(e);
+                    let errMsg = 'Failed to get prediction.';
+                    if (e.message) errMsg += ' ' + e.message;
+                    if (window.location.protocol === 'file:') {
+                        errMsg += ' (Make sure backend is running at http://127.0.0.1:8000)';
+                    } else {
+                        errMsg += ' (Ensure backend is running)';
+                    }
+                    setError(errMsg);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            return (
+                <div className="card">
+                    <h2>🇮🇳 Gold Price Predictor</h2>
+                    <div className="subtitle">AI-Powered Prediction for Indian Markets</div>
+
+                    <div className="input-group">
+                        <div className="input-box">
+                            <label>S&P 500 Index</label>
+                            <input type="number" placeholder="e.g. 1450" value={val.spx} onChange={e => setVal({ ...val, spx: e.target.value })} />
+                        </div>
+                        <div className="input-box">
+                            <label>Crude Oil (USO)</label>
+                            <input type="number" placeholder="e.g. 78" value={val.uso} onChange={e => setVal({ ...val, uso: e.target.value })} />
+                        </div>
+                        <div className="input-box">
+                            <label>Silver Rate (SLV)</label>
+                            <input type="number" placeholder="e.g. 15" value={val.slv} onChange={e => setVal({ ...val, slv: e.target.value })} />
+                        </div>
+                        <div className="input-box">
+                            <label>EUR/USD Rate</label>
+                            <input type="number" placeholder="e.g. 1.4" value={val.eur_usd} onChange={e => setVal({ ...val, eur_usd: e.target.value })} />
+                        </div>
+                    </div>
+
+                    {error && <div style={{ color: 'red', textAlign: 'center', marginBottom: '15px', fontSize: '14px' }}>{error}</div>}
+
+                    <button onClick={handlePredict} disabled={loading}>
+                        {loading ? 'Analyzing Market...' : 'Predict Price for 10g'}
+                    </button>
+
+                    {res && (
+                        <div className="result">
+                            <div className="result-label">ESTIMATED PRICE FOR {res.unit}</div>
+                            <div className="inr-val">₹{res.prediction_inr}</div>
+                            <div className="usd-val">ETF Rate: ${res.prediction_usd_etf}</div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+        ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+</body>
+
+</html>

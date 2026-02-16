@@ -21,7 +21,19 @@ This project uses a **Random Forest Regressor** model trained on historical fina
 * `index.html`: React-based UI for user interaction.
 * `gold_model.sav`: The trained model file.
 
-## 🏃 How to Run
-1. **Train Model:** `python main.py`
+## 🏃 How to Run (Recommended)
+
+### Quick Start
+1. **Run the script:**
+   ```bash
+   ./run.sh
+   ```
+2. **Open Website:**
+   Open **http://127.0.0.1:8000** in your browser.
+
+### Manual Run
+1. **Train Model (Optional):** `python main.py`
 2. **Start API:** `uvicorn api:app --reload`
-3. **Open Website:** Open `index.html` in any browser.
+3. **Open Website:** Open **http://127.0.0.1:8000**
+
+**Note:** The frontend is now served directly by the backend! Do not open `index.html` directly as a file.
